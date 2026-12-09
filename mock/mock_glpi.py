@@ -101,7 +101,7 @@ async def entities(request: Request, app_token: str = Header(""), session_token:
 @app.get("/apirest.php/getFullSession")
 async def full(app_token: str = Header(""), session_token: str = Header("")):
     auth(app_token, session_token)
-    return {"session": {}}
+    return {"session": {"glpiactiveprofile": {"name": "mock", "followup": STATE.get("followup_rights", 51207 | 4096)}}}
 
 
 def _criteria(q) -> list[dict]:
@@ -213,6 +213,8 @@ async def followup(request: Request, app_token: str = Header(""), session_token:
     t = STATE["tickets"].get(inp["items_id"])
     if not t:
         raise HTTPException(400, "ERROR_GLPI_ADD")
+    if not STATE.get("followup_rights", 51207 | 4096) & 4096:  # senza ADDALLITEM: come GLPI sui ticket non propri
+        raise HTTPException(400, '["ERROR_GLPI_ADD","Non hai diritti sufficienti per eseguire questa azione."]')
     ts = now_local()
     t["date_mod"] = ts
     STATE["followups"].append({**inp, "id": len(STATE["followups"]) + 1, "date": ts,

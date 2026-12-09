@@ -27,7 +27,7 @@ gestione-contratti. Le parti da adattare sono indicate come `<SEGNAPOSTO>`.
 1. Abilitare la REST API (Configurazione → Generale → API) e creare un **client API** con App-Token, limitato per IP
    all'host dell'app.
 2. Creare l'utente di servizio `svc-controlroom` con **profilo dedicato** (solo entità 14, non ricorsivo): ticket
-   vedere/creare/aggiornare, soluzioni aggiungere, posizioni lettura, utenti lettura. Niente diritti di
+   vedere/creare/aggiornare, **followup: aggiungere a tutti i ticket** (senza, «Registra manovra» sui ticket di allarme fallisce con «Non hai diritti sufficienti»; `check-glpi` lo segnala con un avviso `ATT`), soluzioni aggiungere, posizioni lettura, utenti lettura. Niente diritti di
    amministrazione. Generarne il **user token** (API remote access).
 3. Verificare gli ID in `.env`: entità (14), origine Telefono (8), tipi soluzione (1/2/3), stati attesa/ripresa (4/2).
 4. Verificare i campi di ricerca: `1` = titolo ticket / nome posizione, `12` = stato, `15` = data apertura,

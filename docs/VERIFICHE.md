@@ -70,6 +70,9 @@ Docker reale (Grafana OSS 11.4.0, Postgres 16), con `DEV_AUTH=1` e GLPI non ragg
 
 ## Limiti noti
 
+- Manovra (followup): il profilo di servizio GLPI deve avere «Followups: aggiungi a tutti i ticket». Senza, GLPI rifiuta
+  con «Non hai diritti sufficienti» i ticket di cui l'utente di servizio non è richiedente/osservatore/assegnato, cioè
+  tutti gli allarmi (visto in produzione il 09/12/2026, GLPI 11.0.4; il mock lo riproduce con `followup_rights`).
 - Chiusura di gruppo: "Rientrato" chiude tutti i ticket aperti del gruppo, anche quelli di ore prima.
 - Storico manovre: solo i followup GLPI (anche quelli scritti a mano in GLPI); max 20 ticket per gruppo nel pannello.
 - Sync/KPI: un ticket "In attesa" conta come aperto (stato < 5); il tempo in attesa non è scorporato dai tempi.

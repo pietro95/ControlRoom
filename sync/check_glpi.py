@@ -30,6 +30,9 @@ EXPECTED = {
 }
 
 
+FOLLOWUP_ADD_ALL = 4096  # ITILSubItemRights::ADDALLITEM: «Followups: aggiungi a tutti i ticket»
+
+
 async def check(glpi: GlpiClient) -> tuple[bool, list[str]]:
     opts = await glpi._request("GET", "/listSearchOptions/Ticket") or {}
     ok, lines = True, []
@@ -41,6 +44,12 @@ async def check(glpi: GlpiClient) -> tuple[bool, list[str]]:
         ok &= good
         lines.append(f"{'OK' if good else 'KO':2}  {key:13} opz.{so:<4} {o.get('name', '(assente)')!s:35} "
                      f"{got_t}.{got_f}" + ("" if good else f"   <- atteso {table}.{field} ({meaning})"))
+    sess = (await glpi._request("GET", "/getFullSession") or {}).get("session") or {}
+    prof = sess.get("glpiactiveprofile") or {}
+    has = bool(int(prof.get("followup") or 0) & FOLLOWUP_ADD_ALL)
+    # solo avviso: non riguarda il sync, e un KO qui bloccherebbe l'abilitazione del worker (deploy.sh check-glpi)
+    lines.append(f"{'OK' if has else 'ATT':3} followup      profilo {prof.get('name', '?')!s:27} aggiungere avanzamenti a tutti i ticket"
+                 + ("" if has else "   <- manca il diritto «Followups: aggiungi a tutti» (serve a Registra manovra)"))
     if ok:
         _, total = await glpi.search("Ticket", {
             "criteria[0][field]": ss.so["entity"], "criteria[0][searchtype]": "equals",

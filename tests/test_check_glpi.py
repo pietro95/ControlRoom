@@ -30,3 +30,11 @@ def test_missing_option_is_reported(monkeypatch):
     monkeypatch.setitem(sync_settings.so, "solution_type", 999)
     ok, lines = run()
     assert not ok and any("(assente)" in l for l in lines)
+
+
+def test_missing_followup_right_is_reported():
+    mock_glpi.seed()
+    mock_glpi.STATE["followup_rights"] = 51207  # come il profilo di servizio prima della correzione
+    ok, lines = asyncio.run(check(GlpiClient(transport=httpx.ASGITransport(app=mock_glpi.app))))
+    warn = [l for l in lines if l.startswith("ATT")]
+    assert ok and len(warn) == 1 and "followup" in warn[0] and "aggiungi a tutti" in warn[0]  # avviso, non KO

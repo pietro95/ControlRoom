@@ -64,6 +64,10 @@ def glpi_write_reason(e: Exception) -> str:
     if "non raggiungibile" in m:
         return "GLPI non raggiungibile"
     msg = re.findall(r'"([^"]{8,})"', m)
+    if "ITILFollowup" in m and "diritti sufficienti" in m.lower():
+        return ("GLPI non permette all'account di servizio di scrivere l'avanzamento su questo ticket "
+                "(al profilo di servizio manca il diritto «Followups: aggiungi a tutti i ticket»). "
+                "Nulla è stato salvato: avvisare l'amministratore GLPI")
     return "GLPI: " + (msg[-1] if msg else m[:160])
 
 
