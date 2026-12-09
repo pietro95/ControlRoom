@@ -359,3 +359,15 @@ def test_queue_cache_shared_and_invalidated_by_writes(client, monkeypatch):
     q2 = client.get("/api/queue").json()  # dopo la scrittura si rilegge da GLPI
     assert len(searches) > n
     assert next(i for g in q2["groups"] for i in g["items"] if i["id"] == tid)["taken"]
+
+
+def test_progress_without_followup_right_explains_the_cause(client):
+    login(client)
+    tid = next(g["ids"][0] for g in client.get("/api/queue").json()["groups"] if g["code"] == "MOE-PA00500")
+    assert client.post("/api/take", json={"ticket_ids": [tid]}, headers=H).json()["ok"]
+    mock_glpi.STATE["followup_rights"] = 51207  # profilo di servizio senza «aggiungi a tutti»
+    r = client.post("/api/progress", json={"ticket_ids": [tid], "note": "verifica in corso", "wait": "set"},
+                    headers=H).json()
+    assert not r["ok"] and r["failed"] == [tid] and r["done"] == []
+    assert "aggiungi a tutti" in r["error"] and "amministratore GLPI" in r["error"]
+    assert mock_glpi.STATE["tickets"][tid]["status"] != 4  # nulla salvato: lo stato non cambia
